@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Commerce Intelligence live demo</title>
+<meta name="description" content="Interactive demo of ten decision modules running on simulated data in the browser.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Sofia+Sans+Condensed:wght@700;800&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="demo.css?v=4"></head><body>
+<aside class="rail">
+  <a class="brand" href="index.html"><i>AJ</i><span>Commerce Intelligence<small>Live demo</small></span></a>
+  <nav id="nav"></nav>
+  <a class="back" href="index.html">← Back to portfolio</a>
+</aside>
+<div class="shell">
+  <header class="bar">
+    <span class="sim">Simulated data · Northgate Footwear (invented)</span>
+    <span class="clock" id="clock"></span>
+    <button id="scout-open" class="pri" type="button" aria-expanded="false" aria-controls="scout"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H10l-5 4v-4H4zM8.500 10.500h.01M12 10.500h.01M15.500 10.500h.01"/></svg></button>
+    <button id="play" type="button">Pause</button>
+    <label>Speed <select id="speed"><option value="1">1×</option><option value="3">3×</option><option value="8">8×</option></select></label>
+    <button id="reset" type="button">Reset</button>
+  </header>
+  <main id="view"></main>
+</div>
+<div id="toast" role="status"></div>
+<script src="tip.js?v=4"></script>
+<script src="info.js?v=4"></script>
+<script src="decide.js?v=4"></script>
+<script src="demo.js?v=4"></script>
+<script src="scout.js?v=4"></script>
+</body></html>
