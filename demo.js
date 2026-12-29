@@ -65,6 +65,7 @@ function reset() {
     subject: {}, goal: "average", assume: {}, learned: {}, form: {}, decisions: [], testCost: 0, world: Math.floor(Math.random() * 2000),
     spend: { search: 0, social: 0, video: 0 }, roi: { minutes: 12, wage: 65, reuse: 50, run: 600, build: 15000 },
   };
+  MEDIA.start();
   for (let i = 0; i < 260; i++) step(true);
   S.feed = []; S.alerts = [];
 }
@@ -145,6 +146,7 @@ function step(quiet) {
   if (rnd() < (S.flags.wrong ? 0.8 : 0.25)) addAnswer();
   if (S.minute % 5 === 0) S.revenue.push(S.orders.slice(-40).reduce((a, o) => a + (o.returned ? 0 : o.revenue), 0));
   S.revenue = S.revenue.slice(-60);
+  MEDIA.step(quiet);
   if (!quiet) watch();
 }
 
@@ -195,6 +197,7 @@ function decide(i, decision) {
   const who = $("#who").value.trim(), why = $("#why").value.trim();
   if (!who) return toast("Enter your name first.");
   if (decision === "rejected" && !why) return toast("Say why you are rejecting it.");
+  if (S.approvals[i].by && S.approvals[i].by.toLowerCase() === who.toLowerCase()) return toast("Someone else must review this. You sent it.");
   const [a] = S.approvals.splice(i, 1);
   if (decision === "approved") a.effect?.(who);
   S.log.unshift({ at: clock(), who, decision, module: a.module, item: a.item, why });
@@ -327,6 +330,7 @@ const PAGES = {
       kpis([["Weekly media sales", money(Object.keys(SPEND).reduce((a, c) => a + weekly(c, S.spend[c] / 100), 0))], ["Change against today", money(gain), "per week"], ["Weekly budget change", money(Object.keys(SPEND).reduce((a, c) => a + (SPEND[c].base * S.spend[c]) / 100, 0))], ["Search return, holdout", "$1.44", "sales per $1 spent"]]) +
       `<div class="grid two">${card("Try a budget", Object.keys(SPEND).map((c) => `<p><label>${c}: <b>${S.spend[c] > 0 ? "+" : ""}${S.spend[c].toFixed(0)}%</b> (${money(SPEND[c].base * (1 + S.spend[c] / 100))})<input type="range" min="-30" max="30" value="${S.spend[c]}" data-spend="${c}"></label></p>`).join("") + `<p class="muted">No channel moves more than 30%. Returns diminish as spend rises.</p>`)}${card("Weekly sales by channel", bars(Object.keys(SPEND).map((c) => [c, weekly(c, S.spend[c] / 100)]), money))}</div>`, "");
   }],
+  media: [MEDIA.NAME, () => MEDIA.page()],
   retention: ["Customer Retention Engine", () => {
     const p = plan(), count = (a) => p.filter((x) => x.a === a).length, gain = p.reduce((s, x) => s + x.gain, 0);
     const names = ["No contact", "Reminder", "Discount"];
@@ -397,21 +401,22 @@ const PAGES = {
       ["funnel", "broken", "Checkout breaks on mobile", "“The overall number hides it. This finds the group and sizes the test.”"],
       ["shelf", "wrong", "AI answers get a price wrong", "“Every claim is checked against the catalogue, so each flag can be explained.”"],
       ["inventory", "surge", "A demand surge is forecast", "“It raises stockouts before anyone asks, and a planner approves the reorder.”"],
+      ["media", "mediaBreak", "A holdout test goes wrong", "“Reports claim far more than the ads caused. When a test breaks, its result is never used.”"],
       ["analyst", "", "Ask a question, then try to delete data", "“Answers show their SQL. Unsafe requests never reach the data.”"],
       ["approvals", "", "Approve what was proposed", "“A named person decides, and the log keeps the record.”"],
       ["roi", "", "Close with value", "“Here is what it would take to pay back, with the assumptions on the table.”"],
     ];
-    return head("Presenter guide", "A walk-through of about six minutes. Each button opens the module and triggers its event.") +
+    return head("Presenter guide", "A walk-through of about seven minutes. Each button opens the module and triggers its event.") +
       `<div class="grid">${card("Script", script.map(([page, act, title, say], i) => `<div class="step"><i>${i + 1}</i><div><b>${title}</b><p class="muted">${say}</p></div><button class="pri" data-go="${page}" data-event="${act}">Go</button></div>`).join(""))}</div>`;
   }],
 };
 
 /* ---------- sidebar ---------- */
-const GROUPS = [["Overview", ["hub"]], ["Customer and marketing", ["spend", "retention", "voice", "funnel", "shelf"]],
+const GROUPS = [["Overview", ["hub"]], ["Customer and marketing", ["spend", "media", "retention", "voice", "funnel", "shelf"]],
   ["Operations and leadership", ["inventory", "portfolio", "contracts"]], ["Data and value", ["analyst", "roi"]], ["Run the demo", ["approvals", "guide"]]];
 const ICONS = {
   hub: "M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z", spend: "M4 20V10M10 20V4M16 20v-7M2 20h20",
-  retention: "M20 12a8 8 0 1 1-3-6.2M17 2v4h-4", voice: "M4 5h16v11H9l-5 4z", funnel: "M3 4h18l-7 8v7l-4 2v-9z",
+  media: "M3 10v4l11 5V5zM18 9a4 4 0 0 1 0 6M6 15l1 5h3l-1-4", retention: "M20 12a8 8 0 1 1-3-6.2M17 2v4h-4", voice: "M4 5h16v11H9l-5 4z", funnel: "M3 4h18l-7 8v7l-4 2v-9z",
   shelf: "M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z", inventory: "M3 8l9-5 9 5v8l-9 5-9-5zM3 8l9 5 9-5M12 13v8",
   portfolio: "M3 8h18v12H3zM9 8V4h6v4M3 13h18", contracts: "M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7", analyst: "M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM16 16l5 5",
   roi: "M3 17l6-6 4 4 8-9M15 6h6v6", approvals: "M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6zM8.5 12l2.5 2.5 4.5-5", guide: "M7 4l13 8-13 8z",
@@ -430,6 +435,7 @@ function burst(n) { for (let i = 0; i < n; i++) step(true); watch(); }
 function traffic() { for (let i = 0; i < 3600; i++) addSession(); watch(); }
 const ACTIONS = {
   ...DECISION_ACTIONS,
+  ...MEDIA.actions,
   defect() { S.subject = {}; S.flags.defect ??= S.minute; burst(30); toast("Quality defect started."); },
   broken() { S.subject = {}; S.flags.broken = true; traffic(); toast("Mobile checkout is now failing."); },
   fix() { S.flags.broken = false; traffic(); S.alerts = S.alerts.filter((a) => a.page !== "funnel"); toast("Fix shipped. The gap closes."); },
@@ -498,6 +504,7 @@ document.addEventListener("input", (e) => {
   if (d.spend) S.spend[d.spend] = Number(t.value);
   if ("cap" in d) S.cap = t.value / 100;
   if ("threshold" in d) S.threshold = Number(t.value);
+  if (d.media) MEDIA.set(d.media, t.value);
   if (d.roi) S.roi[d.roi] = Number(t.value);
   if (d.assume) S.assume[d.assume] = Number(t.value);
   if (d.field) { const [page, key] = d.field.split(":"); form(page)[key] = t.value; }
@@ -506,7 +513,7 @@ document.addEventListener("change", (e) => {
   const { subject } = e.target.dataset;
   if (subject) S.subject[subject] = e.target.value;
   if ("goal" in e.target.dataset) S.goal = e.target.value;
-  if (e.target.type === "range" || e.target.matches("[data-subject],[data-goal]")) { e.target.blur(); render(); }
+  if (e.target.type === "range" || e.target.matches("[data-subject],[data-goal],[data-media]")) { e.target.blur(); render(); }
 });
 document.addEventListener("submit", (e) => {
   e.preventDefault();

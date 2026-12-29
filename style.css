@@ -124,3 +124,7 @@ h1,h2,h3,p,dd,td,th,.card,.callout{overflow-wrap:break-word}
 button.i{display:inline-grid;place-items:center;flex:none;width:18px;height:18px;min-height:0;padding:0;margin:0 0 0 3px;border:1.5px solid #c93308;border-radius:50%;background:#fff;color:#c93308;font:italic 700 12px/1 Georgia,"Times New Roman",serif;vertical-align:middle;cursor:pointer;position:relative}
 button.i::after{content:"";position:absolute;inset:-9px}button.i:hover,button.i[aria-expanded=true]{background:#c93308;color:#fff}
 #tip{position:fixed;z-index:60;width:min(320px,calc(100vw - 20px));background:#140e0c;color:#fff;border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.45;box-shadow:0 10px 30px #0005}#tip p{margin:0 0 8px;color:#fff}#tip p:last-child{margin:0}#tip b{display:block;color:#ff9a7a;font:700 12px/1.5 "Instrument Sans",sans-serif}
+
+/* every project tab in view on a computer, and eight cards in two full rows */
+@media(min-width:1000px){.switch .wrap{flex-wrap:wrap;overflow:visible}}
+@media(min-width:1150px){#work .cards{grid-template-columns:repeat(4,minmax(0,1fr))}#work .card h3{font-size:22px}}

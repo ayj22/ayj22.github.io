@@ -15,3 +15,6 @@ buttons.forEach(b => b.addEventListener("click", () => {
 // a link such as experience.html#Data-platforms opens with that area selected
 const area = decodeURIComponent(location.hash.slice(1)).replaceAll("-", " ");
 buttons.forEach(b => { if (area && b.dataset.filter === area) b.click(); });
+// the current project's tab is always in view, also on a phone
+const tab = document.querySelector(".switch .on"), tabs = tab?.parentElement;
+if (tab) tabs.scrollLeft = tab.offsetLeft - tabs.offsetLeft - (tabs.clientWidth - tab.offsetWidth) / 2;

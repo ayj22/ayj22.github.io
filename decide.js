@@ -21,7 +21,7 @@ function normals(key) {
 }
 const valueAt = (d, z) => Math.min(d.max ?? Infinity, Math.max(d.min ?? 0, d.mid + (z * (z < 0 ? d.mid - d.low : d.high - d.mid)) / EDGE));
 
-/* ---------- the ten decisions ---------- */
+/* ---------- the eleven decisions ---------- */
 // input: [key, label, low, usual, high, format, source, strength 1-3, extra]
 const input = (key, label, low, mid, high, fmt, source, strength, extra = {}) => ({ key, label, low, mid, high, fmt, source, strength, ...extra });
 const spread = (p, n) => 1.2816 * Math.sqrt(Math.max(p * (1 - p), 0.002) / Math.max(n, 1));
@@ -60,6 +60,7 @@ const DECISIONS = {
       watch: ["Weekly sales by channel", "Cost of winning a new customer"],
     };
   },
+  media: (pick) => MEDIA.decision(pick),
   retention() {
     const p = plan(), list = p.filter((x) => x.a), size = Math.floor(S.cap * p.length);
     const remind = [...S.customers].sort((a, b) => b.worth[1] - b.worth[0] - (a.worth[1] - a.worth[0])).slice(0, size).map((c) => ({ c, a: 1 }));

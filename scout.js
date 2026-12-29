@@ -1,16 +1,17 @@
 // Ask Scout AI: answers questions about the page you are on, from the figures on it. Runs in the browser; nothing is sent anywhere.
 const BOT = "Scout AI";                          // change the name here
 const ABOUT = {                                  // words that point at a project
+  media: /retail media|\badvertisers?\b|holdout|increment|attribution|last.ad|client report|sponsored/,
   spend: /budget|media|advertis|marketing|\bmmm\b|mix model|search|social|video/, retention: /retention|remind|discount|loyal|churn|unsubscri/,
   voice: /complain|feedback|message|voice|quality/, funnel: /funnel|checkout|conversion|friction|desktop/, shelf: /shelf|assistant|catalogue|wrong (price|claim|answer)/,
   inventory: /inventory|stock|reorder|weeks of cover/, portfolio: /portfolio|initiative|on track|off track/, contracts: /contract|vendor|renew|\bseats?\b|clause/,
-  analyst: /returns?\b|governed|\bsql\b/, roi: /\broi\b|payback|agent (worth|value|pay)|hours saved/,
+  analyst: /returns?\b(?! fade)|governed|\bsql\b/, roi: /\broi\b|payback|agent (worth|value|pay)|hours saved/,
 };
 const plain = (html) => { const d = document.createElement("div"); d.innerHTML = html; return d.textContent.trim(); };
 const lower = (s) => s.charAt(0).toLowerCase() + s.slice(1);
 const key = (s) => " " + s.toLowerCase().replace(/[^a-z0-9$%]+/g, " ").trim() + " ";
 const figuresOf = (page) => { SEEN = []; PAGES[page][1](); return SEEN; };
-const ALIAS = [[/unused|seats?\b/, "lowest seat use"], [/run(ning)? out|shortage/, "stockout risks"], [/overstock|too much stock/, "excess"], [/behind plan|slipping|late projects?/, "off track"], [/seo|mentioned/, "share of answers"]];
+const ALIAS = [[/last.ad/, "sales the last-ad report claims"], [/screens?\b/, "extra sales from in-store screens"], [/unused|seats?\b/, "lowest seat use"], [/run(ning)? out|shortage/, "stockout risks"], [/overstock|too much stock/, "excess"], [/behind plan|slipping|late projects?/, "off track"], [/seo|mentioned/, "share of answers"]];
 function explained(page, text) {
   // section titles such as “How sure are we?” are questions themselves, so they are explained only when asked about by name
   const q = key(text + " " + ALIAS.filter(([m]) => m.test(text)).map(([, n]) => n).join(" ")), names = [...Object.keys(INFO[page] || {}), ...(/mean|explain|section/.test(text) ? Object.keys(INFO.shared) : [])].filter((n) => n.length > 3 && q.includes(key(n)));
@@ -20,7 +21,7 @@ function explained(page, text) {
   return [figure ? `${name} is ${plain(String(figure[1]))}${figure[2] ? ` (${plain(String(figure[2]))})` : ""} right now.` : "", what, matters, helps].filter(Boolean).join(" ");
 }
 function overall(text) {
-  if (/problem.*solve|what (is|does) this/.test(text)) return `This page is for this problem: ${PROBLEM.hub} It brings the ten projects together and puts the most valuable decision first.`;
+  if (/problem.*solve|what (is|does) this/.test(text)) return `This page is for this problem: ${PROBLEM.hub} It brings the eleven projects together and puts the most valuable decision first.`;
   if (/alert|problem|happening|issue/.test(text)) return S.alerts.length ? "Current alerts: " + S.alerts.slice(0, 3).map((a) => a.text).join(" ") : "There are no alerts right now. Use a trigger button at the top of the Decision Hub to start one.";
   if (!/first|should|\bdo\b|biggest|priorit|next|summar|today|decision|most|recommend|suggest/.test(text)) return null;
   const list = Object.keys(DECISIONS).map(solve).filter((x) => !x.doNothing).map((x) => ({ x, month: (x.best.mean / x.weeks) * 4.33 })).sort((a, b) => b.month - a.month).slice(0, 3);
